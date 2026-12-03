@@ -123,20 +123,38 @@
   </header>
   <script>
   // Banner motion (abstract, after C's hatching): fine diagonal rules on the right half, fading out
-  // toward the text. A soft band of light drifts slowly across them. Static for prefers-reduced-motion;
-  // paused off-screen and in background tabs.
+  // toward the text. A soft band of light drifts slowly across them, and the rules bend gently
+  // around the mouse, as if seen through a lens, easing back when it leaves. Static, with no
+  // bending, for prefers-reduced-motion; paused off-screen and in background tabs.
   (function () {
     var cv = document.querySelector('.banner-lines'), ctx = cv.getContext('2d');
     var still = matchMedia('(prefers-reduced-motion: reduce)').matches, visible = true, running = false, w = 0, h = 0, X0 = 0.5;
     var GAP = 14, LW = 2, BASE = 0.05, PEAK = 0.15, BAND = 0.32, PERIOD = 11;   // spacing px, rule width, resting/lit opacity, band width (share of span), seconds per pass
+    var BEND = 14, SIGMA = 70, SEG = 36;                                        // push away from the cursor (largest about 0.6 x BEND px, at SIGMA px), reach, segments per rule
+    var mx = 0, my = 0, gx = 0, gy = 0, on = 0, gs = 0;                         // mouse target, eased position, target and eased strength
     function size() { var b = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1; w = b.width; h = b.height; cv.width = w * d; cv.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0); X0 = w <= 860 ? 0.25 : 0.5; }
     function bump(d) { d = Math.abs(d); return d >= 1 ? 0 : 0.5 + 0.5 * Math.cos(Math.PI * d); }
+    function rules(xa) {                     // rules running up and to the right, bent around the mouse
+      var k = BEND / SIGMA * gs, s2 = 2 * SIGMA * SIGMA, reach = 3 * SIGMA;
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = LW; ctx.lineJoin = 'round'; ctx.beginPath();
+      for (var x = xa - h; x < w + GAP; x += GAP) {
+        // a rule runs from (x, h) to (x + h, 0); only rules that pass near the cursor need bending
+        var near = gs > 0.005 && Math.abs((x + h - gy) - gx) < reach * 1.5;
+        if (!near) { ctx.moveTo(x, h); ctx.lineTo(x + h, 0); continue; }
+        for (var i = 0; i <= SEG; i++) {
+          var t = i / SEG, px = x + t * h, py = h - t * h, dx = px - gx, dy = py - gy;
+          var f = k * Math.exp(-(dx * dx + dy * dy) / s2);
+          px += dx * f; py += dy * f;
+          i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+        }
+      }
+      ctx.stroke();
+    }
     function draw(t) {
       var xa = w * X0;
+      gx += (mx - gx) * 0.12; gy += (my - gy) * 0.12; gs += (on - gs) * 0.06;
       ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, w, h);
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = LW; ctx.beginPath();          // rules running up and to the right
-      for (var x = xa - h; x < w + GAP; x += GAP) { ctx.moveTo(x, h); ctx.lineTo(x + h, 0); }
-      ctx.stroke();
+      rules(xa);
       ctx.globalCompositeOperation = 'destination-in';
       // band of light, moving along the diagonal across the rules
       var span = (w - xa) + h, c = still ? 0.62 : -BAND + ((t / PERIOD) % 1) * (1 + 2 * BAND), g = ctx.createLinearGradient(xa, 0, xa + span / 2, span / 2);
@@ -146,6 +164,20 @@
       var f = ctx.createLinearGradient(xa, 0, xa + (w - xa) * 0.4, 0);
       f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, 'rgba(0,0,0,1)');
       ctx.fillStyle = f; ctx.fillRect(0, 0, w, h);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    if (!still) {
+      // listen on the whole page: the banner is full width, but the header element only spans the
+      // content column, so on a wide screen the mouse over the banner's outer edges never reaches it
+      document.addEventListener('pointermove', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        var b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+        if (x < 0 || x > b.width || y < 0 || y > b.height) { on = 0; return; }
+        mx = x; my = y;
+        if (gs < 0.005) { gx = mx; gy = my; }                                   // start where the mouse enters, not slide in
+        on = 1;
+      });
+      document.documentElement.addEventListener('mouseleave', function () { on = 0; });   // mouse left the window
     }
     var tStart = performance.now(), tPaused = 0, pausedAt = null;
     function frame(now) { draw((now - tStart - tPaused) / 1000); if (!still && visible && !document.hidden) requestAnimationFrame(frame); else { running = false; pausedAt = now; } }
@@ -178,7 +210,7 @@
     <div class="csub" id="csub"></div>
     <div id="chart"><div id="tip"></div></div>
     <div class="note" id="note"></div>
-    <div class="actions"><button id="dl">Download data (CSV)</button><button id="share">Copy link to this view</button></div>
+    <div class="actions"><button id="png">Download figure (PNG)</button><button id="dl">Download data (CSV)</button><button id="share">Copy link to this view</button></div>
   </div>
   </div>
 
@@ -436,6 +468,79 @@ function start(D) {
     D.dates.forEach(function (d, i) { csv += d + ',' + cols.map(function (c) { return c[i] == null ? '' : c[i].toFixed(3); }).join(',') + '\n'; });
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
     a.download = 'youth-labor-' + S.view + '-' + S.measure + '-' + S.mode + '.csv'; a.click();
+  };
+  // Download figure (PNG): repaints the chart's SVG onto a canvas, element by element, with the
+  // page's own fonts and colors (an SVG drawn as an image cannot use the web fonts), under the
+  // chart title and subtitle and above the note and source line. Twice screen resolution.
+  $('png').onclick = function () {
+    var svg = $('chart').querySelector('svg'); if (!svg) return;
+    var vb = svg.viewBox.baseVal, W = vb.width, H = vb.height, PAD = 28, SC = 2;
+    function cs(el) { return getComputedStyle(el); }
+    function fontOf(el) { var c = cs(el); return c.fontStyle + ' ' + c.fontWeight + ' ' + c.fontSize + ' ' + c.fontFamily; }
+    function wrap(ctx, text, width) {
+      var lines = [], cur = '';
+      text.split(/\s+/).forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (cur && ctx.measureText(t).width > width) { lines.push(cur); cur = w; } else cur = t; });
+      if (cur) lines.push(cur); return lines;
+    }
+    // text blocks: [element whose font and color to use, text, space above]
+    var notes = Array.prototype.slice.call($('note').querySelectorAll('p'));
+    var above = [[$('ctitle'), $('ctitle').textContent, 0], [$('csub'), $('csub').textContent, 4]];
+    var below = notes.map(function (n, k) { return [n.querySelector('i') || n, n.textContent, k ? 4 : 10]; });
+    var probe = document.createElement('canvas').getContext('2d');
+    function layout(blocks) {
+      return blocks.map(function (b) {
+        var size = parseFloat(cs(b[0]).fontSize); probe.font = fontOf(b[0]);
+        return { el: b[0], gap: b[2], lh: size * 1.4, lines: wrap(probe, b[1], W) };
+      });
+    }
+    function height(L) { return L.reduce(function (h, b) { return h + b.gap + b.lines.length * b.lh; }, 0); }
+    var top = layout(above), bot = layout(below), TH = height(top) + 12, BH = height(bot);
+    var cv = document.createElement('canvas'); cv.width = (W + 2 * PAD) * SC; cv.height = (TH + H + BH + 2 * PAD) * SC;
+    var ctx = cv.getContext('2d'); ctx.scale(SC, SC); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W + 2 * PAD, TH + H + BH + 2 * PAD);
+    function text(L, y) {
+      L.forEach(function (b) {
+        y += b.gap; ctx.font = fontOf(b.el); ctx.fillStyle = cs(b.el).color; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        b.lines.forEach(function (ln) { ctx.fillText(ln, PAD, y); y += b.lh; });
+      });
+    }
+    function paint(c, el, alpha) {          // fill and stroke one shape from its computed style
+      var op = +c.opacity;
+      if (c.fill && c.fill !== 'none' && el.tagName !== 'line') { ctx.globalAlpha = op * +c.fillOpacity; ctx.fillStyle = c.fill; alpha.fill(); }
+      if (c.stroke && c.stroke !== 'none') {
+        ctx.globalAlpha = op * +c.strokeOpacity; ctx.strokeStyle = c.stroke; ctx.lineWidth = parseFloat(c.strokeWidth);
+        ctx.lineJoin = c.strokeLinejoin; ctx.lineCap = c.strokeLinecap;
+        ctx.setLineDash(c.strokeDasharray === 'none' ? [] : c.strokeDasharray.split(/[ ,]+/).map(parseFloat).filter(isFinite));
+        alpha.stroke();
+      }
+      ctx.globalAlpha = 1; ctx.setLineDash([]);
+    }
+    var jobs = [];
+    ctx.save(); ctx.translate(PAD, PAD + TH);
+    Array.prototype.forEach.call(svg.querySelectorAll('rect, line, path, text, image'), function (el) {
+      var c = cs(el); if (c.display === 'none' || el.id === 'hit') return;
+      var A = function (n) { return parseFloat(el.getAttribute(n)) || 0; };
+      if (el.tagName === 'path') { var p = new Path2D(el.getAttribute('d')); paint(c, el, { fill: function () { ctx.fill(p); }, stroke: function () { ctx.stroke(p); } }); }
+      else if (el.tagName === 'line') paint(c, el, { stroke: function () { ctx.beginPath(); ctx.moveTo(A('x1'), A('y1')); ctx.lineTo(A('x2'), A('y2')); ctx.stroke(); } });
+      else if (el.tagName === 'rect') paint(c, el, { fill: function () { ctx.fillRect(A('x'), A('y'), A('width'), A('height')); }, stroke: function () { ctx.strokeRect(A('x'), A('y'), A('width'), A('height')); } });
+      else if (el.tagName === 'text') {
+        ctx.font = fontOf(el); ctx.textBaseline = 'alphabetic';
+        ctx.textAlign = { middle: 'center', end: 'right' }[c.textAnchor] || 'left';
+        if (c.paintOrder.indexOf('stroke') === 0 && c.stroke !== 'none') { ctx.strokeStyle = c.stroke; ctx.lineWidth = parseFloat(c.strokeWidth); ctx.lineJoin = 'round'; ctx.strokeText(el.textContent, A('x'), A('y')); }
+        ctx.globalAlpha = +c.opacity * +c.fillOpacity; ctx.fillStyle = c.fill; ctx.fillText(el.textContent, A('x'), A('y')); ctx.globalAlpha = 1;
+      } else if (el.tagName === 'image') {
+        var img = new Image(), x0 = A('x'), y0 = A('y'), w = A('width'), h = A('height');
+        jobs.push(new Promise(function (ok) { img.onload = function () { ctx.save(); ctx.setTransform(SC, 0, 0, SC, (PAD + x0) * SC, (PAD + TH + y0) * SC); ctx.drawImage(img, 0, 0, w, h); ctx.restore(); ok(); }; img.onerror = ok; img.src = el.getAttribute('href'); }));
+      }
+    });
+    ctx.restore();
+    text(top, PAD); text(bot, PAD + TH + H);
+    Promise.all(jobs).then(function () {
+      cv.toBlob(function (blob) {
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+        a.download = 'youth-labor-' + S.view + '-' + S.measure + '-' + S.mode + '.png'; a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      }, 'image/png');
+    });
   };
   $('share').onclick = function () { navigator.clipboard && navigator.clipboard.writeText(location.href); this.textContent = 'Link copied'; var b = this; setTimeout(function () { b.textContent = 'Copy link to this view'; }, 1500); };
   window.addEventListener('resize', function () { clearTimeout(window._rt); window._rt = setTimeout(render, 120); });

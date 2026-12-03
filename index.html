@@ -26,7 +26,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='12' fill='%23333'/><text x='50' y='66' font-family='system-ui' font-size='48' font-weight='700' fill='white' text-anchor='middle'>NG</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
   <style>
     html {
       scroll-behavior: smooth;
@@ -39,10 +39,11 @@
     }
 
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: 'Space Grotesk', system-ui, sans-serif;
       color: #333;
       background: #fff;
       line-height: 1.6;
+      font-weight: 400;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -55,46 +56,49 @@
       text-decoration: underline;
     }
 
-    /* Nav */
+    /* Nav: same as dashboard/youth.html, keep the two in sync */
     nav {
       position: sticky;
       top: 0;
-      background: #fff;
-      border-bottom: 1px solid #e5e7eb;
+      background: rgba(255, 255, 255, .92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       z-index: 100;
+      line-height: 1.55;
     }
 
     .nav-inner {
-      max-width: 900px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 0 1.5rem;
+      padding: 0 1.75rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 56px;
+      height: 60px;
     }
 
     .nav-name {
-      font-weight: 700;
-      font-size: 1.1rem;
+      font-weight: 500;
+      font-size: .92rem;
       color: #111;
+      text-decoration: none;
     }
 
     .nav-links {
       display: flex;
       gap: 1.5rem;
       list-style: none;
+      font-size: .85rem;
+    }
+
+    .nav-links a,
+    .nav-links a:hover,
+    .nav-name:hover {
+      text-decoration: none;
     }
 
     .nav-links a {
-      color: #555;
-      font-size: 0.9rem;
-      font-weight: 500;
-    }
-
-    .nav-links a:hover {
-      color: #2563eb;
-      text-decoration: none;
+      color: #A3A3A3;
     }
 
     /* Container */
@@ -127,7 +131,8 @@
 
     .hero-text h1 {
       font-size: 1.75rem;
-      font-weight: 700;
+      font-weight: 600;
+      letter-spacing: -.025em;
       color: #111;
       margin-bottom: 0.25rem;
     }
@@ -141,7 +146,7 @@
     .hero-text .bio {
       color: #444;
       margin-bottom: 1.25rem;
-      font-size: 0.95rem;
+      font-size: 0.93rem;
     }
 
     .hero-actions {
@@ -170,7 +175,7 @@
     }
 
     .icon-btn-label {
-      font-weight: 700;
+      font-weight: 600;
       font-size: 0.85rem;
     }
 
@@ -184,12 +189,13 @@
     section {
       padding: 2.5rem 0;
       border-top: 1px solid #e5e7eb;
-      scroll-margin-top: 64px;
+      scroll-margin-top: 68px;
     }
 
     section h2 {
       font-size: 1.35rem;
-      font-weight: 700;
+      font-weight: 600;
+      letter-spacing: -.02em;
       color: #111;
       margin-bottom: 1.5rem;
     }
@@ -207,8 +213,8 @@
       align-items: center;
       gap: 0.75rem;
       color: #111;
-      font-weight: 600;
-      font-size: 0.95rem;
+      font-weight: 500;
+      font-size: 0.93rem;
       text-align: center;
     }
 
@@ -247,8 +253,9 @@
 
     .pub-year {
       display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
       font-size: 0.7rem;
-      font-weight: 600;
+      font-weight: 500;
       color: #2563eb;
       background: #eff6ff;
       padding: 0.1rem 0.45rem;
@@ -260,8 +267,9 @@
     }
 
     .pub-title {
-      font-weight: 600;
+      font-weight: 500;
       font-size: 0.95rem;
+      letter-spacing: -.005em;
       color: #111;
     }
 
@@ -353,7 +361,7 @@
     }
 
     .dataset-title {
-      font-weight: 600;
+      font-weight: 500;
       font-size: 0.95rem;
     }
 
@@ -369,7 +377,7 @@
     }
 
     .press-paper {
-      font-weight: 600;
+      font-weight: 500;
       font-size: 0.95rem;
       color: #111;
       margin-bottom: 0.4rem;
@@ -399,7 +407,8 @@
       padding: 2rem 0;
       text-align: center;
       color: #999;
-      font-size: 0.8rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
     }
 
     /* Carousel with side text */
@@ -429,7 +438,7 @@
     }
 
     .carousel-text .carousel-text-title {
-      font-weight: 600;
+      font-weight: 500;
       font-size: 0.95rem;
       color: #111;
       margin-bottom: 0.4rem;
@@ -526,23 +535,15 @@
       background: #2563eb;
     }
 
+    /* Nav on phones: same as dashboard/youth.html */
+    @media (max-width: 700px) {
+      .nav-links {
+        display: none;
+      }
+    }
+
     /* Mobile */
     @media (max-width: 640px) {
-      .nav-inner {
-        height: 48px;
-      }
-
-      .nav-name {
-        font-size: 1rem;
-      }
-
-      .nav-links {
-        gap: 1rem;
-      }
-
-      .nav-links a {
-        font-size: 0.8rem;
-      }
 
       .hero {
         flex-direction: column;
@@ -561,13 +562,17 @@
         font-size: 1.4rem;
       }
 
+      .hero-text .title {
+        font-size: 0.95rem;
+      }
+
       .hero-actions {
         justify-content: center;
       }
 
       section {
         padding: 2rem 0;
-        scroll-margin-top: 56px;
+        scroll-margin-top: 68px;
       }
 
       section h2 {
@@ -642,7 +647,7 @@
 
 <nav>
   <div class="nav-inner">
-    <span class="nav-name">Nathan Goldschlag</span>
+    <a class="nav-name" href="index.html">Nathan Goldschlag</a>
     <ul class="nav-links">
       <li><a href="#research">Research</a></li>
       <li><a href="#writing">Writing</a></li>
