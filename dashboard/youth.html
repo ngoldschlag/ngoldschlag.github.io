@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js), same property as the home page -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-KEXNNTG3WC"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-KEXNNTG3WC');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Youth Labor Market Dashboard — Nathan Goldschlag</title>
+<meta name="description" content="Monthly employment, unemployment, and labor force participation for young workers, by education, from the Current Population Survey.">
+<meta property="og:title" content="Youth Labor Market Dashboard — Nathan Goldschlag">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ngoldschlag.github.io/dashboard/youth.html">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='12' fill='%23333'/><text x='50' y='66' font-family='system-ui' font-size='48' font-weight='700' fill='white' text-anchor='middle'>NG</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', system-ui, sans-serif; color: #333; background: #fff; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  a { color: #2563eb; text-decoration: none; } a:hover { text-decoration: underline; }
+  nav { position: sticky; top: 0; background: #fff; border-bottom: 1px solid #e5e7eb; z-index: 10; }
+  .nav-inner, .wrap { max-width: 1040px; margin: 0 auto; padding: 0 1.5rem; }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  .nav-name { font-weight: 700; font-size: 1.1rem; color: #111; }
+  .nav-links { display: flex; gap: 1.5rem; list-style: none; font-size: .9rem; font-weight: 500; }
+  .nav-links a { color: #555; } .nav-links a.on { color: #111; }
+
+  header { padding: 2.25rem 0 1.25rem; }
+  .eyebrow { font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #19644D; }
+  h1 { font-size: 1.85rem; font-weight: 700; color: #111; margin: .2rem 0 .4rem; }
+  .lede { color: #555; max-width: 680px; font-size: .95rem; }
+  .stamp { margin-top: .75rem; font-size: .8rem; color: #777; }
+  .stamp b { color: #333; font-weight: 600; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: .25rem; border-bottom: 1px solid #e5e7eb; margin-top: .5rem; overflow-x: auto; }
+  .tab { appearance: none; background: none; border: 0; border-bottom: 2px solid transparent; padding: .6rem .9rem; font: inherit; font-size: .9rem; font-weight: 500; color: #666; cursor: pointer; white-space: nowrap; }
+  .tab:hover { color: #111; } .tab.on { color: #024140; border-bottom-color: #024140; font-weight: 600; }
+
+  /* KPI tiles */
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem; margin: 1.25rem 0; }
+  .tile { border: 1px solid #e5e7eb; border-radius: 10px; padding: .8rem .95rem; position: relative; cursor: pointer; transition: opacity .15s; }
+  .tile.off { opacity: .4; }
+  .tile .sw { position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 2px; }
+  .tile .lbl { font-size: .78rem; color: #555; font-weight: 500; }
+  .tile .val { font-size: 1.55rem; font-weight: 700; color: #111; font-variant-numeric: tabular-nums; line-height: 1.2; margin-top: .15rem; }
+  .tile .val small { font-size: .85rem; font-weight: 500; color: #777; }
+  .tile .chg { font-size: .78rem; font-variant-numeric: tabular-nums; margin-top: .1rem; color: #555; }
+  .tile .share { font-size: .74rem; color: #777; margin-top: .35rem; padding-top: .35rem; border-top: 1px solid #f0f0f0; }
+  .chg .up, .chg .dn { font-weight: 700; }
+  .chg .up { color: #97310E; } .chg .dn { color: #19644D; }
+
+  /* Controls */
+  .controls { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: flex-end; padding: .9rem 1rem; background: #f8f9fa; border-radius: 10px; }
+  .ctl label.h { display: block; font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #777; margin-bottom: .3rem; }
+  .seg { display: inline-flex; background: #fff; border: 1px solid #d9d9d9; border-radius: 8px; padding: 2px; }
+  .seg button { appearance: none; border: 0; background: none; font: inherit; font-size: .83rem; padding: .32rem .7rem; border-radius: 6px; color: #444; cursor: pointer; }
+  .seg button.on { background: #024140; color: #fff; }
+  .seg button:disabled { color: #bbb; cursor: default; }
+  select, input[type=month] { font: inherit; font-size: .83rem; padding: .35rem .5rem; border: 1px solid #d9d9d9; border-radius: 8px; background: #fff; color: #333; }
+  .ctl.dim { opacity: .4; pointer-events: none; }
+
+  /* Chart */
+  .card { margin-top: 1rem; }
+  .ctitle { font-size: 1.1rem; font-weight: 700; color: #111; }
+  .csub { font-size: .85rem; color: #666; margin-top: .1rem; }
+  #chart { position: relative; margin-top: .5rem; }
+  #chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .grid line { stroke: #E6E6E6; } .axis text { fill: #777; font-size: 11px; }
+  .zero { stroke: #999; stroke-width: 1; }
+  .base-band { fill: #FEECD6; opacity: .7; }
+  .base-lbl { fill: #9a6a3c; font-size: 10.5px; font-weight: 500; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+  .line { fill: none; stroke-width: 3.25; stroke-linejoin: round; stroke-linecap: round; }
+  .end-lbl { font-size: 11.5px; font-weight: 600; }
+  .gap-mark { fill: #fff; stroke: #CFCFCF; stroke-dasharray: 2 2; }
+  .hover-rule { stroke: #444; stroke-width: 1; stroke-dasharray: 3 3; }
+  #tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.08); padding: .5rem .65rem; font-size: .78rem; min-width: 190px; display: none; }
+  #tip .d { font-weight: 600; color: #111; margin-bottom: .25rem; }
+  #tip .r { display: flex; justify-content: space-between; gap: 1rem; font-variant-numeric: tabular-nums; }
+  #tip .r span:first-child { display: flex; align-items: center; gap: .4rem; }
+  #tip i { width: 9px; height: 3px; border-radius: 2px; display: inline-block; }
+  .note { font-size: .78rem; color: #666; margin-top: .75rem; max-width: 820px; }
+  .note p + p { margin-top: .35rem; }
+  .actions { display: flex; gap: .75rem; margin-top: .9rem; font-size: .83rem; }
+  .actions button { font: inherit; font-size: .83rem; background: #fff; border: 1px solid #d9d9d9; border-radius: 8px; padding: .35rem .75rem; cursor: pointer; color: #333; }
+  .actions button:hover { background: #f3f4f6; }
+
+  .defs { border-top: 1px solid #e5e7eb; margin: 2.5rem 0 3rem; padding-top: 1.5rem; display: grid; grid-template-columns: 1fr; gap: 1.5rem; max-width: 820px; font-size: .85rem; color: #444; }
+  .defs h3 { font-size: .95rem; color: #111; margin-bottom: .35rem; }
+  footer { border-top: 1px solid #e5e7eb; padding: 2rem 0; text-align: center; color: #999; font-size: .8rem; }
+  .load-err { padding: 2rem 0; color: #97310E; }
+  button:focus-visible, select:focus-visible, input:focus-visible, .tile:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+  @media (max-width: 860px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 700px) { .defs { grid-template-columns: 1fr; } .nav-links { display: none; } h1 { font-size: 1.5rem; } }
+</style>
+</head>
+<body>
+<nav><div class="nav-inner">
+  <a class="nav-name" href="../index.html">Nathan Goldschlag</a>
+  <ul class="nav-links"><li><a href="../index.html#research">Research</a></li><li><a href="../index.html#writing">Writing</a></li><li><a href="youth.html" class="on" aria-current="page">Youth Labor Dashboard</a></li><li><a href="../index.html#datasets">Datasets</a></li></ul>
+</div></nav>
+
+<div class="wrap">
+  <header>
+    <h1>Youth Labor Market</h1>
+    <p class="lede">Understanding how AI is impacting young workers first requires a clear view of recent trends in the youth labor market.</p>
+    <div class="stamp">Data through <b id="thru"></b> · Current Population Survey, Basic Monthly · Updated <span id="gen"></span></div>
+  </header>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="tiles" id="tiles"></div>
+
+  <div class="controls">
+    <div class="ctl"><label class="h">Measure</label><div class="seg" id="measure"></div></div>
+    <div class="ctl"><label class="h">Show as</label><div class="seg" id="mode"></div></div>
+    <div class="ctl" id="baseCtl"><label class="h">Base period</label>
+      <select id="base"></select>
+      <input type="month" id="baseMonth" style="display:none">
+    </div>
+    <div class="ctl"><label class="h">Smoothing</label><div class="seg" id="smooth"></div></div>
+    <div class="ctl"><label class="h">Start</label><div class="seg" id="start"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle" id="ctitle"></div>
+    <div class="csub" id="csub"></div>
+    <div id="chart"><div id="tip"></div></div>
+    <div class="note" id="note"></div>
+    <div class="actions"><button id="dl">Download data (CSV)</button><button id="share">Copy link to this view</button></div>
+  </div>
+
+  <div class="defs">
+    <div><h3>Groups</h3><p id="groupdefs"></p></div>
+    <div><h3>Measures</h3>
+      <p><b>Employment rate</b>: employed ÷ population in the group. <b>Unemployment rate</b>: unemployed ÷ labor force. <b>Labor force participation rate</b>: (employed + unemployed) ÷ population. Weighted with the CPS final weight (WTFINL).</p>
+      <p style="margin-top:.5rem"><b>Index</b>: the smoothed series divided by its average over the base period, × 100. <b>Change</b>: the smoothed series minus that average, in percentage points.</p>
+      <p style="margin-top:.5rem"><b>Share of age group</b> (on each card): the group’s population as a percent of the tab’s population at that age (the same denominator as the employment rate, so the cards sum to 100%), averaged over the latest 12 months.</p>
+    </div>
+  </div>
+</div>
+
+<footer><div class="wrap">&copy; 2026 Nathan Goldschlag</div></footer>
+
+<script src="youth-math.js"></script>
+<script>
+fetch('data/youth_data.json', { cache: 'no-cache' })
+  .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  .then(start)
+  .catch(function (err) {
+    document.querySelector('.card').innerHTML = '<p class="load-err">The data could not be loaded (' + err.message + '). Please try again later.</p>';
+  });
+
+function start(D) {
+  var GREY = '#9a9a9a';
+
+  var COL = '#1a654d', NONCOL = '#e1ad28';
+  var GROUPS = {
+    col2225:     { label: 'Recent grads, college',     short: 'College, 22–25',     age: '22–25', color: COL,    def: '<b>Recent grads</b>: ages 22–25, not enrolled in school. <b>College</b>: bachelor’s degree or more; <b>non-college</b>: less than a bachelor’s.' },
+    noncol2225:  { label: 'Recent grads, non-college', short: 'Non-college, 22–25', age: '22–25', color: NONCOL },
+    colprime:    { label: 'Prime age, college',        short: 'College, 25–54',     age: '25–54', color: COL,    def: '<b>Prime age</b>: ages 25–54, not enrolled in school, same education split.' },
+    noncolprime: { label: 'Prime age, non-college',    short: 'Non-college, 25–54', age: '25–54', color: NONCOL },
+    lehs2229:    { label: 'High school or less',       short: 'HS or less',   age: '22–29', color: '#e1ad28', def: 'Ages 22–29, not enrolled in school, by highest education completed. <b>Post grad</b>: master’s, professional, or doctoral degree.' },
+    somecol2229: { label: 'Some college',              short: 'Some college', age: '22–29', color: '#D6936F' },
+    ba2229:      { label: 'Bachelor’s',                short: 'Bachelor’s',   age: '22–29', color: '#5E9C86' },
+    pg2229:      { label: 'Post grad',                 short: 'Post grad',    age: '22–29', color: '#024140' }
+  };
+  var VIEWS = [
+    { id: 'grads', label: 'Recent Graduates', title: 'Recent grads and prime-age workers, with and without a degree',
+      groups: ['col2225', 'noncol2225', 'colprime', 'noncolprime'], muted: ['colprime', 'noncolprime'] },
+    { id: 'twenties', label: 'Twenty Somethings', title: 'Twenty somethings (22–29) by highest education',
+      groups: ['lehs2229', 'somecol2229', 'ba2229', 'pg2229'], muted: [] }
+  ];
+  var MEASURES = { er: 'Employment rate', ur: 'Unemployment rate', lfpr: 'Labor force participation rate' };
+  var MODES = { rate: 'Rate', index: 'Index', change: 'Change (p.p.)' };
+  var BASES = {
+    y2001:  { label: '2001 average', from: '2001-01', to: '2001-12' },
+    y2006:  { label: '2006 average', from: '2006-01', to: '2006-12' },
+    y2019:  { label: '2019 average (pre-COVID)', from: '2019-01', to: '2019-12' },
+    nov22:  { label: 'Nov 2022 (ChatGPT release)', from: '2022-11', to: '2022-11' },
+    custom: { label: 'Custom month…' }
+  };
+  var SMOOTH = { 12: '12-mo avg', 1: 'Monthly' };
+  var STARTS = { '1994-01': '1994', '2007-01': '2007', '2015-01': '2015', '2018-01': '2018', '2022-01': '2022' };
+
+  var S = { view: 'grads', measure: 'er', mode: 'change', base: 'y2019', baseMonth: '2019-12', smooth: '12', start: '2018-01', hidden: {} };
+  var VALID = { view: ['grads', 'twenties'] };
+  // restore from URL hash
+  location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var p = kv.split('='); if (p[0] && p[1] && p[0] in S && p[0] !== 'hidden') S[p[0]] = decodeURIComponent(p[1]); });
+  if (VALID.view.indexOf(S.view) < 0) S.view = 'grads';
+  if (!(S.smooth in SMOOTH)) S.smooth = '12';
+  if (!(S.start in STARTS)) S.start = '2018-01';
+  if (!(S.base in BASES)) S.base = 'y2019';
+
+  function $(id) { return document.getElementById(id); }
+  // Jan 2013: the CPS began asking school enrollment through age 54 (was 16-24); the note
+  // explains the change whenever the chosen start is earlier
+  var BREAK = '2013-01';
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function fmtD(ym) { return MON[+ym.slice(5) - 1] + ' ' + ym.slice(0, 4); }
+  $('thru').textContent = fmtD(D.meta.data_through);
+  var g = D.meta.generated.split('-'); $('gen').textContent = MON[+g[1] - 1] + ' ' + (+g[2]) + ', ' + g[0];
+
+  function seg(el, opts, key) {
+    el.innerHTML = '';
+    Object.keys(opts).forEach(function (k) {
+      var b = document.createElement('button'); b.textContent = opts[k]; b.dataset.k = k;
+      if (String(S[key]) === k) b.className = 'on';
+      b.onclick = function () { S[key] = k; render(); };
+      el.appendChild(b);
+    });
+  }
+
+  var smooth = YouthMath.smooth, baseValue = YouthMath.baseValue, transform = YouthMath.transform;
+  function baseWin() {
+    if (S.base === 'custom') return { from: S.baseMonth, to: S.baseMonth, label: fmtD(S.baseMonth) };
+    var b = BASES[S.base]; return { from: b.from, to: b.to, label: b.label.replace(/ \(.*/, '') };
+  }
+  function series(g) {
+    var raw = D.series[S.measure + '|' + g];
+    var sm = smooth(raw, +S.smooth);
+    if (S.mode === 'rate') return sm;
+    var bw = baseWin();
+    return transform(sm, baseValue(sm, D.dates, bw.from, bw.to), S.mode);
+  }
+  function colorFor(view, g) { return GROUPS[g].color; }
+  // Group's share of the tab's population at that age (employment-rate denominator), 12-month average
+  function shareOf(g) { var a = smooth(D.series['share|' + g], 12); return a[a.length - 1]; }
+  function unit(v, chg) {
+    if (v == null || isNaN(v)) return '–';
+    if (S.mode === 'index' && !chg) return v.toFixed(1);
+    if (S.mode === 'change' || chg) return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + ' p.p.';
+    return v.toFixed(1) + '%';
+  }
+
+  function render() {
+    var view = VIEWS.filter(function (v) { return v.id === S.view; })[0];
+    // tabs
+    var tabs = $('tabs'); tabs.innerHTML = '';
+    VIEWS.forEach(function (v) {
+      var b = document.createElement('button'); b.className = 'tab' + (v.id === S.view ? ' on' : ''); b.textContent = v.label;
+      b.onclick = function () { S.view = v.id; S.hidden = {}; render(); }; tabs.appendChild(b);
+    });
+    seg($('measure'), MEASURES, 'measure');
+    seg($('mode'), MODES, 'mode');
+    seg($('smooth'), SMOOTH, 'smooth');
+    seg($('start'), STARTS, 'start');
+    var sel = $('base'); sel.innerHTML = '';
+    Object.keys(BASES).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = BASES[k].label; if (k === S.base) o.selected = true; sel.appendChild(o); });
+    sel.onchange = function () { S.base = sel.value; render(); };
+    var bm = $('baseMonth'); bm.style.display = S.base === 'custom' ? 'inline-block' : 'none'; bm.value = S.baseMonth;
+    bm.min = D.dates[0]; bm.max = D.meta.data_through; bm.onchange = function () { if (bm.value) { S.baseMonth = bm.value; render(); } };
+    $('baseCtl').classList.toggle('dim', S.mode === 'rate');
+
+    // computed series
+    var data = view.groups.map(function (g) { return { g: g, v: series(g), raw: D.series[S.measure + '|' + g] }; });
+    var last = D.dates.length - 1;
+    // tiles: latest smoothed level + change since base (always shown)
+    var tiles = $('tiles'); tiles.innerHTML = '';
+    var bw = baseWin();
+    view.groups.forEach(function (g) {
+      var lvl = smooth(D.series[S.measure + '|' + g], +S.smooth);
+      var ch = lvl[last] - baseValue(lvl, D.dates, bw.from, bw.to);
+      var bad = S.measure === 'ur' ? ch > 0 : ch < 0;
+      var t = document.createElement('div'); t.className = 'tile' + (S.hidden[g] ? ' off' : '');
+      t.innerHTML = '<span class="sw" style="background:' + colorFor(view, g) + '"></span><div class="lbl">' + GROUPS[g].label + '</div>' +
+        '<div class="val">' + lvl[last].toFixed(1) + '<small>%</small></div>' +
+        '<div class="chg"><span class="' + (Math.abs(ch) < 0.05 ? '' : bad ? 'up' : 'dn') + '">' + unit(ch, true) + '</span> since ' + bw.label + '</div>' +
+        '<div class="share">' + shareOf(g).toFixed(0) + '% of ' + GROUPS[g].age + ' year olds</div>';
+      t.title = 'Click to show or hide this line'; t.tabIndex = 0; t.setAttribute('role', 'button'); t.setAttribute('aria-pressed', String(!S.hidden[g]));
+      t.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t.onclick(); } };
+      t.onclick = function () { S.hidden[g] = !S.hidden[g]; render(); };
+      tiles.appendChild(t);
+    });
+
+    // titles and notes
+    var smTxt = S.smooth === '1' ? 'monthly' : S.smooth + '-month trailing average';
+    $('ctitle').textContent = view.title + ': ' + MEASURES[S.measure].toLowerCase();
+    $('csub').textContent = (S.mode === 'rate' ? 'Percent, ' : S.mode === 'index' ? 'Index, ' + bw.label + ' = 100, ' : 'Percentage-point change from ' + bw.label + ', ') + smTxt;
+    var gd = view.groups.map(function (g) { return GROUPS[g].def; }).filter(Boolean);
+    $('groupdefs').innerHTML = gd.join(' ') + ' Armed forces excluded.';
+    $('note').innerHTML = '<p>Note: ' + (S.smooth > 1 ? smTxt.charAt(0).toUpperCase() + smTxt.slice(1) + ' of monthly rates. The October 2025 CPS was not collected (federal shutdown); averages spanning it use the months available.' : 'Monthly rates. The October 2025 CPS was not collected (federal shutdown), so that month is blank.') +
+      (S.start < BREAK || (S.mode !== 'rate' && baseWin().from < BREAK) ? ' Before January 2013 the CPS asked about school enrollment only through age 24, so people 25 and older who were enrolled are included before 2013 and excluded after.' : '') + '</p>' +
+      '<p><i>Source: Current Population Survey, via IPUMS-CPS; author’s calculations.</i></p>';
+
+    draw(view, data);
+    history.replaceState(null, '', '#' + ['view','measure','mode','base','baseMonth','smooth','start'].map(function (k) { return k + '=' + encodeURIComponent(S[k]); }).join('&'));
+  }
+
+  function draw(view, data) {
+    var el = $('chart'), tip = $('tip');
+    var W = el.clientWidth || 900, H = Math.max(300, Math.min(440, W * 0.48)) + 34;
+    var m = { t: 30, r: 118, b: 62, l: 44 }, LOGO_H = 37, LOGO_W = LOGO_H * 267 / 98;
+    var i0 = D.dates.indexOf(S.start), i1 = D.dates.length - 1;
+    var vis = data.filter(function (d) { return !S.hidden[d.g]; });
+    var lo = Infinity, hi = -Infinity;
+    vis.forEach(function (d) { for (var i = i0; i <= i1; i++) { var v = d.v[i]; if (v != null && isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); } } });
+    if (S.mode === 'change') { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+    if (!isFinite(lo)) { lo = 0; hi = 1; }
+    var pad = (hi - lo) * 0.06 || 1; lo -= pad; hi += pad;
+    var ticks = niceTicks(lo, hi, 5); lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
+    var x = function (i) { return m.l + (i - i0) / (i1 - i0) * (W - m.l - m.r); };
+    var y = function (v) { return m.t + (hi - v) / (hi - lo) * (H - m.t - m.b); };
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + $('ctitle').textContent + '">';
+    // base band
+    if (S.mode !== 'rate') {
+      var bw = baseWin(), b0 = D.dates.indexOf(bw.from), b1 = D.dates.indexOf(bw.to);
+      if (b0 >= i0) {
+        var xa = x(b0) - (b0 === b1 ? 1.5 : 0), xb = x(b1) + (b0 === b1 ? 1.5 : 0);
+        s += '<rect class="base-band" x="' + xa + '" y="' + m.t + '" width="' + Math.max(3, xb - xa) + '" height="' + (H - m.t - m.b) + '"/>';
+        s += '<text class="base-lbl" x="' + xa + '" y="' + (m.t - 9) + '">Base: ' + bw.label + '</text>';
+      }
+    }
+    // grid + y axis
+    s += '<g class="grid axis">';
+    ticks.forEach(function (t) {
+      s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(t) + '" y2="' + y(t) + '"/>';
+      s += '<text x="' + (m.l - 8) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + (S.mode === 'change' && t > 0 ? '+' : '') + fmtTick(t) + '</text>';
+    });
+    s += '</g>';
+    if (S.mode === 'change') s += '<line class="zero" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(0) + '" y2="' + y(0) + '"/>';
+    if (S.mode === 'index') s += '<line class="zero" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(100) + '" y2="' + y(100) + '"/>';
+    // x axis (years)
+    s += '<g class="axis">';
+    for (var i = i0; i <= i1; i++) if (D.dates[i].slice(5) === '01') {
+      var yr = +D.dates[i].slice(0, 4), span = (i1 - i0) / 12;
+      var step = span > 24 ? 5 : span > 8 ? 2 : 1;
+      if (yr % step) continue;
+      s += '<text x="' + x(i) + '" y="' + (H - m.b + 20) + '" text-anchor="middle">' + yr + '</text>';
+    }
+    s += '</g>';
+    // lines (muted first, so highlighted sit on top)
+    var order = vis.slice().sort(function (a, b) { return (view.muted.indexOf(b.g) >= 0) - (view.muted.indexOf(a.g) >= 0); });
+    var labels = [];
+    order.forEach(function (d) {
+      var p = '', pen = false, lastI = -1;
+      for (var i = i0; i <= i1; i++) {
+        var v = d.v[i];
+        if (v == null || !isFinite(v)) { pen = false; continue; }
+        p += (pen ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1); pen = true; lastI = i;
+      }
+      var muted = view.muted.indexOf(d.g) >= 0;
+      s += '<path class="line" d="' + p + '" stroke="' + colorFor(view, d.g) + '"' + (muted ? ' stroke-width="2.5" stroke-dasharray="7 4" stroke-opacity="0.85"' : '') + '/>';
+      if (lastI >= 0) labels.push({ g: d.g, y: y(d.v[lastI]), x: x(lastI), c: colorFor(view, d.g) });
+    });
+    // direct end labels with simple collision avoidance
+    labels.sort(function (a, b) { return a.y - b.y; });
+    for (var k = 1; k < labels.length; k++) if (labels[k].y - labels[k - 1].y < 14) labels[k].y = labels[k - 1].y + 14;
+    labels.forEach(function (l) { s += '<text class="end-lbl" x="' + (l.x + 6) + '" y="' + (l.y + 4) + '" fill="' + l.c + '">' + GROUPS[l.g].short + '</text>'; });
+    s += '<image href="eig.png" x="' + (W - LOGO_W) + '" y="' + (H - LOGO_H) + '" width="' + LOGO_W + '" height="' + LOGO_H + '"/>';
+    s += '<line class="hover-rule" id="rule" y1="' + m.t + '" y2="' + (H - m.b) + '" style="display:none"/>';
+    s += '<rect id="hit" x="' + m.l + '" y="' + m.t + '" width="' + (W - m.l - m.r) + '" height="' + (H - m.t - m.b) + '" fill="transparent"/>';
+    s += '</svg>';
+    el.innerHTML = s; el.appendChild(tip);
+    var hit = el.querySelector('#hit'), rule = el.querySelector('#rule'), svg = el.querySelector('svg');
+    hit.onmousemove = function (e) {
+      var r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width;
+      var i = Math.round(i0 + (px - m.l) / (W - m.l - m.r) * (i1 - i0)); i = Math.max(i0, Math.min(i1, i));
+      rule.setAttribute('x1', x(i)); rule.setAttribute('x2', x(i)); rule.style.display = '';
+      var h = '<div class="d">' + fmtD(D.dates[i]) + (D.series[S.measure + '|' + view.groups[0]][i] == null ? ' <span style="color:#999;font-weight:400">(no survey)</span>' : '') + '</div>';
+      vis.slice().sort(function (a, b) { return (b.v[i] || 0) - (a.v[i] || 0); }).forEach(function (d) {
+        h += '<div class="r"><span><i style="background:' + colorFor(view, d.g) + '"></i>' + GROUPS[d.g].label + '</span><b>' + unit(d.v[i]) + '</b></div>';
+      });
+      tip.innerHTML = h; tip.style.display = 'block';
+      var tx = x(i) * r.width / W + 14; if (tx + 230 > r.width) tx = x(i) * r.width / W - 14 - tip.offsetWidth;
+      tip.style.left = tx + 'px'; tip.style.top = '20px';
+    };
+    hit.onmouseleave = function () { tip.style.display = 'none'; rule.style.display = 'none'; };
+  }
+  function niceTicks(lo, hi, n) {
+    var step = Math.pow(10, Math.floor(Math.log10((hi - lo) / n))), err = (hi - lo) / n / step;
+    step *= err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1;
+    var t = [], v = Math.ceil(lo / step) * step; for (; v <= hi + 1e-9; v += step) t.push(+v.toFixed(10)); return t;
+  }
+  function fmtTick(t) { return Math.abs(t) < 1e-9 ? '0' : (Math.round(t * 10) / 10).toString() + (S.mode === 'rate' ? '%' : ''); }
+
+  $('dl').onclick = function () {
+    var view = VIEWS.filter(function (v) { return v.id === S.view; })[0];
+    var cols = view.groups.map(function (g) { return series(g); });
+    var csv = 'month,' + view.groups.map(function (g) { return '"' + GROUPS[g].label + '"'; }).join(',') + '\n';
+    D.dates.forEach(function (d, i) { csv += d + ',' + cols.map(function (c) { return c[i] == null ? '' : c[i].toFixed(3); }).join(',') + '\n'; });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = 'youth-labor-' + S.view + '-' + S.measure + '-' + S.mode + '.csv'; a.click();
+  };
+  $('share').onclick = function () { navigator.clipboard && navigator.clipboard.writeText(location.href); this.textContent = 'Link copied'; var b = this; setTimeout(function () { b.textContent = 'Copy link to this view'; }, 1500); };
+  window.addEventListener('resize', function () { clearTimeout(window._rt); window._rt = setTimeout(render, 120); });
+  render();
+}
+</script>
+</body>
+</html>
