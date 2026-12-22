@@ -447,6 +447,54 @@
       font-size: 0.85rem;
     }
 
+    /* Media citations */
+    .media-group + .media-group {
+      margin-top: 1.75rem;
+    }
+
+    .media-group h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #111;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .media-list {
+      list-style: none;
+    }
+
+    .media-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1.5rem;
+      padding: 0.5rem 0;
+      font-size: 0.95rem;
+    }
+
+    .media-list li + li {
+      border-top: 1px solid #f3f4f6;
+    }
+
+    .media-title a {
+      font-weight: 500;
+      margin-right: 0.3rem;
+    }
+
+    .media-outlet {
+      white-space: nowrap;
+      font-size: 0.85rem;
+      color: #666;
+    }
+
+    .media-list time {
+      flex-shrink: 0;
+      font-size: 0.85rem;
+      color: #666;
+      font-variant-numeric: tabular-nums;
+    }
+
     /* Placeholder */
     .placeholder {
       color: #999;
@@ -695,6 +743,25 @@
 
       .writing-list li {
         font-size: 0.9rem;
+      }
+
+      .media-list li {
+        display: block;
+        font-size: 0.9rem;
+      }
+
+      .media-title a {
+        display: block;
+        margin: 0 0 0.1rem;
+      }
+
+      .media-outlet,
+      .media-list time {
+        font-size: 0.8rem;
+      }
+
+      .media-list time::before {
+        content: "· ";
       }
 
       .carousel-wrapper {
@@ -1141,6 +1208,99 @@
 
     </ul>
   </section>
+
+
+  <!-- Media Citations -->
+  <section id="media">
+    <h2>Media Citations</h2>
+
+    <div class="media-group">
+      <h3>Podcasts</h3>
+      <ul class="media-list">
+        <li>
+          <span class="media-title"><a href="https://eig.org/newbazaar/ai-jobs-econ-models/" target="_blank" rel="noopener">AI and Jobs: Which Econ Model Will Get It Right?</a> <span class="media-outlet">The New Bazaar</span></span>
+          <time datetime="2026-12-18">Dec 18, 2026</time>
+        </li>
+        <li>
+          <span class="media-title"><a href="https://poddtoppen.se/podcast/1607949880/scaling-laws/the-ai-economy-and-you-how-ai-is-will-and-may-alter-the-nature-of-work-and-economic-growth-with-anton-korinek-nathan-goldschlag-and-bharat-chander" target="_blank" rel="noopener">The AI Economy and You: How AI Is, Will, and May Alter the Nature of Work and Economic Growth</a> <span class="media-outlet">Scaling Laws</span></span>
+          <time datetime="2025-11-11">Nov 11, 2025</time>
+        </li>
+        <li>
+          <span class="media-title"><a href="https://open.spotify.com/episode/6SN0lkJETnLUqdV3sQ0gtX" target="_blank" rel="noopener">The Geography of Opportunity</a> <span class="media-outlet">Ecosysteming</span></span>
+          <time datetime="2025-11-04">Nov 4, 2025</time>
+        </li>
+        <li>
+          <span class="media-title"><a href="https://eig.org/newbazaar/ai-and-jobs-what-do-we-really-know/" target="_blank" rel="noopener">AI and Jobs: What Do We Really Know?</a> <span class="media-outlet">The New Bazaar</span></span>
+          <time datetime="2025-05-16">May 16, 2025</time>
+        </li>
+      </ul>
+    </div>
+
+    <div class="media-group">
+      <h3>AI &amp; Labor Market</h3>
+      <ul class="media-list">
+        <li>
+          <span class="media-title"><a href="https://www.nytimes.com/2026/12/21/business/economy/ai-job-market-young-workers.html" target="_blank" rel="noopener">Is A.I. Affecting the Job Market? More Evidence Points to Yes</a> <span class="media-outlet">The New York Times</span></span>
+          <time datetime="2026-12-21">Dec 21, 2026</time>
+        </li>
+        <li>
+          <span class="media-title"><a href="https://www.govtech.com/education/higher-ed/ai-raises-the-stakes-for-college-internships" target="_blank" rel="noopener">AI Raises the Stakes for College Internships</a> <span class="media-outlet">GovTech</span></span>
+          <time datetime="2026-05-29">May 29, 2026</time>
+        </li>
+        <li>
+          <span class="media-title"><a href="https://www.washingtonpost.com/technology/2026/05/21/layoffs-might-feel-like-theyre-soaring-they-not/" target="_blank" rel="noopener">Layoffs might feel like they’re soaring, but they’re not</a> <span class="media-outlet">The Washington Post</span></span>
+          <time datetime="2026-05-21">May 21, 2026</time>
+        </li>
+        <!-- TODO: placeholder title; replace with the real headline and add the day -->
+        <li>
+          <span class="media-title"><a href="https://www.theatlantic.com/economy/2026/04/job-market-artificial-intelligence/686659/" target="_blank" rel="noopener">AI and the Job Market</a> <span class="media-outlet">The Atlantic</span></span>
+          <time datetime="2026-04">Apr 2026</time>
+        </li>
+        <li>
+          <span class="media-title"><a href="https://thehill.com/policy/technology/5460357-ai-impact-on-job-market/" target="_blank" rel="noopener">What AI means for the future of the job market</a> <span class="media-outlet">The Hill</span></span>
+          <time datetime="2025-08-21">Aug 21, 2025</time>
+        </li>
+        <li>
+          <span class="media-title"><a href="https://www.bloomberg.com/news/newsletters/2025-08-10/ai-is-not-causing-mass-unemployment-yet" target="_blank" rel="noopener">AI Is Everywhere But the Jobs Data</a> <span class="media-outlet">Bloomberg</span></span>
+          <time datetime="2025-08-10">Aug 10, 2025</time>
+        </li>
+        <li>
+          <span class="media-title"><a href="https://www.bloomberg.com/news/articles/2025-07-17/tough-job-market-for-new-college-grads-is-worrying-for-us-economy" target="_blank" rel="noopener">What the Tough Job Market for New College Grads Says About the Economy</a> <span class="media-outlet">Bloomberg</span></span>
+          <time datetime="2025-07-17">Jul 17, 2025</time>
+        </li>
+      </ul>
+    </div>
+
+    <div class="media-group">
+      <h3>AI &amp; Measurement</h3>
+      <ul class="media-list">
+        <!-- TODO: title worded from the URL; check against the real headline -->
+        <li>
+          <span class="media-title"><a href="https://www.washingtonpost.com/technology/2026/12/03/republicans-arent-heeding-trump-orders-call-ai-super-intelligence/" target="_blank" rel="noopener">Republicans aren’t heeding Trump’s orders to call AI ‘super intelligence’</a> <span class="media-outlet">The Washington Post</span></span>
+          <time datetime="2026-12-03">Dec 3, 2026</time>
+        </li>
+        <li>
+          <span class="media-title"><a href="https://www.nytimes.com/2026/07/02/business/economy/ai-economy-data.html" target="_blank" rel="noopener">A.I. Is Reshaping the Economy. Good Luck Measuring How.</a> <span class="media-outlet">The New York Times</span></span>
+          <time datetime="2026-07-02">Jul 2, 2026</time>
+        </li>
+      </ul>
+    </div>
+
+    <div class="media-group">
+      <h3>Dynamism</h3>
+      <ul class="media-list">
+        <li>
+          <span class="media-title"><a href="https://www.newsweek.com/startups-attracting-job-workers-who-want-to-make-an-impact-12740338" target="_blank" rel="noopener">Startups attracting job workers who want to make an impact</a> <span class="media-outlet">Newsweek</span></span>
+          <time datetime="2026-11-20">Nov 20, 2026</time>
+        </li>
+        <li>
+          <span class="media-title"><a href="https://www.bizjournals.com/portland/news/2026/02/12/oregon-economic-development-illinois-michigan.html" target="_blank" rel="noopener">How Michigan, Illinois and New Mexico are scoring big business recruitment wins</a> <span class="media-outlet">Portland Business Journal</span></span>
+          <time datetime="2026-02-12">Feb 12, 2026</time>
+        </li>
+      </ul>
+    </div>
+  </section>
+
 
   <!-- Datasets & Resources -->
   <section id="datasets">
